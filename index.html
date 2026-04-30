@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Sprint: Build Your Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            min-height: calc(100vh - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+        }
+
+        .game-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Welcome Screen */
+        .welcome-content {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .bonus-selection {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 3px solid #ff6b6b;
+        }
+
+        .bonus-stocks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .bonus-stock {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .bonus-stock:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .bonus-stock.selected {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .bonus-stock h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .bonus-stock .risk-level {
+            font-size: 0.9em;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .risk-safe { color: #4caf50; }
+        .risk-moderate { color: #ff9800; }
+        .risk-high { color: #f44336; }
+
+        /* Main Game Layout */
+        .game-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Portfolio Section */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .portfolio-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #28a745;
+        }
+
+        .portfolio-card h4 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-card .value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        /* Round Info */
+        .round-section {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+
+        /* News Section */
+        .news-section {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .news-impact {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Stocks Grid */
+        .stocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .stock-card {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .stock-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stock-card.tech { border-color: #2196f3; }
+        .stock-card.energy { border-color: #4caf50; }
+        .stock-card.retail { border-color: #ff9800; }
+        .stock-card.healthcare { border-color: #9c27b0; }
+
+        .stock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .stock-info h4 {
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        .stock-info .sector {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .stock-price {
+            text-align: right;
+        }
+
+        .stock-price .price {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .stock-price .change {
+            font-size: 0.9em;
+            margin-top: 2px;
+        }
+
+        .change.positive { color: #4caf50; }
+        .change.negative { color: #f44336; }
+        .change.neutral { color: #666; }
+
+        .stock-description {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .holdings {
+            background: #e8f5e8;
+            padding: 8px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 0.85em;
+            flex: 1;
+        }
+
+        .btn-buy100 { background: #4caf50; color: white; }
+        .btn-buy500 { background: #2e7d32; color: white; }
+        .btn-sell { background: #f44336; color: white; }
+        .btn-primary { background: #2196f3; color: white; }
+        .btn-warning { background: #ff9800; color: white; }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Risk Meter */
+        .risk-meter {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff5722;
+        }
+
+        .risk-bar {
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .risk-fill {
+            height: 100%;
+            transition: all 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .risk-low { background: linear-gradient(90deg, #4caf50, #8bc34a); }
+        .risk-medium { background: linear-gradient(90deg, #ff9800, #ffc107); }
+        .risk-high { background: linear-gradient(90deg, #f44336, #e91e63); }
+
+        /* Goal Section */
+        .goal-section {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .goal-section h4 {
+            color: #2e7d32;
+            margin-bottom: 8px;
+        }
+
+        /* Badges */
+        .badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: #ffd700;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            border: 2px solid #f57c00;
+        }
+
+        /* Hint Box */
+        .hint-box {
+            background: #e1f5fe;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #03a9f4;
+            margin-top: 10px;
+        }
+
+        .hint-box.hidden {
+            display: none;
+        }
+
+        /* Streak */
+        .streak-display {
+            background: linear-gradient(45deg, #9c27b0, #e91e63);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* Educational Feedback */
+        .education-box {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+            margin-top: 15px;
+        }
+
+        .education-box h4 {
+            color: #e65100;
+            margin-bottom: 8px;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, #4caf50, #8bc34a);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .final-stat {
+            text-align: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .final-stat .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .final-stat .value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .profit { color: #4caf50; }
+        .loss { color: #f44336; }
+
+        .explanation {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+            margin: 15px 0;
+        }
+
+        .badges-final {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .badge-final {
+            background: #ffd700;
+            color: #333;
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            border: 2px solid #f57c00;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .game-main {
+                grid-template-columns: 1fr;
+            }
+
+            .portfolio-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stocks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .final-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        /* Utility classes */
+        .text-center { text-align: center; }
+        .text-success { color: #4caf50; }
+        .text-danger { color: #f44336; }
+        .text-warning { color: #ff9800; }
+        .hidden { display: none; }
+        .mb-20 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 Stock Sprint</h1>
+            <p>Build Your Portfolio - Learn the Market!</p>
+        </div>
+
+        <div class="game-content">
+            <!-- Welcome Screen -->
+            <div id="welcomeScreen" class="screen active">
+                <div class="welcome-content">
+                    <h2>Welcome to Stock Sprint! 🚀</h2>
+                    <p>You'll start with <strong>$3,000</strong> to invest over 7 trading days.</p>
+
+                    <div class="bonus-selection pulse">
+                        <h3>🎁 Choose Your FREE Bonus Stock!</h3>
+                        <p><em>This will help you get started on your investment journey!</em></p>
+
+                        <div class="bonus-stocks">
+                            <div class="bonus-stock" onclick="selectBonusStock('safe')">
+                                <h4>Safe Choice</h4>
+                                <div class="risk-level risk-safe">Low Risk</div>
+                                <p>Steady growth, minimal volatility</p>
+                                <div><strong>+3-5% typical returns</strong></div>
+                            </div>
+                            <div class="bonus-stock" onclick="selectBonusStock('balanced')">
+                                <h4>Balanced Choice</h4>
+                                <div class="risk-level risk-moderate">Moderate Risk</div>
+                                <p>Good growth potential, some ups and downs</p>
+                                <div><strong>+5-8% typical returns</strong></div>
+                            </div>
+                            <div class="bonus-stock" onclick="selectBonusStock('risky')">
+                                <h4>Risky Choice</h4>
+                                <div class="risk-level risk-high">High Risk</div>
+                                <p>High growth potential, very volatile</p>
+                                <div><strong>+8-15% potential returns</strong></div>
+                            </div>
+                        </div>
+
+                        <button id="startGameBtn" class="btn btn-primary" onclick="startGame()" disabled>Start Trading!</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Game Screen -->
+            <div id="gameScreen" class="screen">
+                <div class="game-main">
+                    <div class="left-panel">
+                        <!-- Portfolio Summary -->
+                        <div class="portfolio-section">
+                            <h3>💼 Your Portfolio</h3>
+                            <div class="portfolio-grid">
+                                <div class="portfolio-card">
+                                    <h4>Cash</h4>
+                                    <div class="value" id="cashDisplay">$3,000</div>
+                                </div>
+                                <div class="portfolio-card">
+                                    <h4>Stocks Value</h4>
+                                    <div class="value" id="stocksValue">$0</div>
+                                </div>
+                                <div class="portfolio-card">
+                                    <h4>Total Value</h4>
+                                    <div class="value" id="totalValue">$3,000</div>
+                                </div>
+                                <div class="portfolio-card">
+                                    <h4>Today's P&L</h4>
+                                    <div class="value" id="dailyPL">$0</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Round Info -->
+                        <div class="round-section">
+                            <h3>📅 Day <span id="currentDay">1</span> of 7</h3>
+                            <div id="streakDisplay" class="streak-display hidden"></div>
+                            <div class="goal-section">
+                                <h4>🎯 Today's Goal:</h4>
+                                <p id="dailyGoal">Make your first investment!</p>
+                            </div>
+                        </div>
+
+                        <!-- News & Market Events -->
+                        <div class="news-section">
+                            <h3>📰 Market News</h3>
+                            <p id="newsText">Markets are open for trading! Good luck with your investments!</p>
+                            <div id="newsImpact" class="news-impact hidden"></div>
+                        </div>
+
+                        <!-- Stocks Grid -->
+                        <div class="stocks-section">
+                            <h3>📊 Available Stocks</h3>
+                            <div class="stocks-grid" id="stocksGrid">
+                                <!-- Stocks will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Educational Feedback -->
+                        <div id="educationBox" class="education-box hidden">
+                            <h4>💡 Why did this happen?</h4>
+                            <p id="educationText"></p>
+                        </div>
+                    </div>
+
+                    <div class="right-panel">
+                        <!-- Risk Meter -->
+                        <div class="risk-meter">
+                            <h4>⚠️ Portfolio Risk Level</h4>
+                            <div class="risk-bar">
+                                <div id="riskFill" class="risk-fill risk-low" style="width: 20%;"></div>
+                            </div>
+                            <p id="riskText" style="margin-top: 8px;">Low Risk - Well diversified</p>
+                        </div>
+
+                        <!-- Hint System -->
+                        <div style="text-align: center; margin: 15px 0;">
+                            <button class="btn btn-warning" onclick="showHint()">💡 What should I do?</button>
+                        </div>
+                        <div id="hintBox" class="hint-box hidden">
+                            <h4>Smart Investor Tip:</h4>
+                            <p id="hintText"></p>
+                        </div>
+
+                        <!-- Badges -->
+                        <div>
+                            <h4>🏆 Badges Earned</h4>
+                            <div class="badges" id="badgesDisplay">
+                                <div style="color: #666; font-style: italic; font-size: 0.9em;">No badges yet - start trading!</div>
+                            </div>
+                        </div>
+
+                        <!-- Game Controls -->
+                        <div class="controls">
+                            <button class="btn btn-primary" onclick="nextDay()">Next Day →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- End Game Modal -->
+    <div id="endGameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🎯 Game Complete!</h2>
+                <p>7 days of trading finished</p>
+            </div>
+            <div class="modal-body">
+                <div class="final-stats" id="finalStats">
+                    <!-- Final statistics will be populated by JavaScript -->
+                </div>
+
+                <div class="explanation" id="finalExplanation">
+                    <!-- Explanation will be populated by JavaScript -->
+                </div>
+
+                <div>
+                    <h4>🏆 Badges Earned</h4>
+                    <div class="badges-final" id="finalBadges">
+                        <!-- Final badges will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="restartGame()">Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            cash: 3000,
+            day: 1,
+            portfolio: {},
+            badges: new Set(),
+            selectedBonusStock: null,
+            startingValue: 3000,
+            dailyProfits: [],
+            consecutiveProfitDays: 0,
+            bestDayProfit: 0,
+            previousDayValue: 3000,
+            goalsMet: 0,
+            totalTrades: 0
+        };
+
+        // Stock Database
+        const stockDatabase = {
+            // Tech Sector
+            novatech: {
+                name: 'NovaTech',
+                sector: 'Tech',
+                sectorClass: 'tech',
+                basePrice: 85,
+                description: 'Leading AI and software development company',
+                volatility: 0.15,
+                newsMultiplier: 1.2
+            },
+            cloudcore: {
+                name: 'CloudCore',
+                sector: 'Tech',
+                sectorClass: 'tech',
+                basePrice: 120,
+                description: 'Cloud computing and data storage solutions',
+                volatility: 0.12,
+                newsMultiplier: 1.1
+            },
+
+            // Energy Sector
+            greenfuel: {
+                name: 'GreenFuel',
+                sector: 'Energy',
+                sectorClass: 'energy',
+                basePrice: 65,
+                description: 'Renewable energy and solar power solutions',
+                volatility: 0.18,
+                newsMultiplier: 1.3
+            },
+            oilmax: {
+                name: 'OilMax',
+                sector: 'Energy',
+                sectorClass: 'energy',
+                basePrice: 45,
+                description: 'Traditional oil and gas exploration',
+                volatility: 0.20,
+                newsMultiplier: 1.4
+            },
+
+            // Retail Sector
+            shopease: {
+                name: 'ShopEase',
+                sector: 'Retail',
+                sectorClass: 'retail',
+                basePrice: 55,
+                description: 'Online marketplace and e-commerce platform',
+                volatility: 0.10,
+                newsMultiplier: 1.0
+            },
+            trendmart: {
+                name: 'TrendMart',
+                sector: 'Retail',
+                sectorClass: 'retail',
+                basePrice: 38,
+                description: 'Fashion and lifestyle retail chain',
+                volatility: 0.14,
+                newsMultiplier: 1.1
+            },
+
+            // Healthcare Sector
+            medilife: {
+                name: 'MediLife',
+                sector: 'Healthcare',
+                sectorClass: 'healthcare',
+                basePrice: 95,
+                description: 'Pharmaceutical research and development',
+                volatility: 0.16,
+                newsMultiplier: 1.2
+            },
+
+            // Bonus Stocks
+            safecorp: {
+                name: 'SafeCorp',
+                sector: 'Utilities',
+                sectorClass: 'energy',
+                basePrice: 50,
+                description: 'Stable utility and infrastructure company',
+                volatility: 0.05,
+                newsMultiplier: 0.5
+            },
+            balancetech: {
+                name: 'BalanceTech',
+                sector: 'Tech',
+                sectorClass: 'tech',
+                basePrice: 75,
+                description: 'Diversified technology solutions',
+                volatility: 0.10,
+                newsMultiplier: 0.8
+            },
+            riskyvest: {
+                name: 'RiskyVest',
+                sector: 'Tech',
+                sectorClass: 'tech',
+                basePrice: 60,
+                description: 'High-growth startup in emerging tech',
+                volatility: 0.25,
+                newsMultiplier: 1.5
+            }
+        };
+
+        // Current stock prices (will be populated)
+        let currentStocks = {};
+
+        // News Events
+        const newsEvents = [
+            {
+                text: "Markets are stable today. Good time for new investors to start!",
+                effects: { tech: 0, energy: 0, retail: 0, healthcare: 0 },
+                explanation: "Stable markets provide a good learning environment for new investors."
+            },
+            {
+                text: "Major AI breakthrough announced! Tech sector soaring!",
+                effects: { tech: 15, energy: -2, retail: 3, healthcare: 5 },
+                explanation: "Positive tech news typically boosts tech stocks while having minimal impact on other sectors."
+            },
+            {
+                text: "Oil prices drop as renewable energy adoption accelerates!",
+                effects: { tech: 5, energy: -12, retail: -1, healthcare: 2 },
+                explanation: "Energy sector news often has inverse effects on traditional vs. renewable energy companies."
+            },
+            {
+                text: "Holiday shopping season begins - retail stocks climb!",
+                effects: { tech: 2, energy: 1, retail: 18, healthcare: 0 },
+                explanation: "Seasonal events like holidays can significantly impact retail sector performance."
+            },
+            {
+                text: "Healthcare breakthrough promises new treatments!",
+                effects: { tech: 3, energy: 0, retail: 1, healthcare: 20 },
+                explanation: "Medical breakthroughs can drive significant gains in healthcare stocks."
+            },
+            {
+                text: "Economic uncertainty affects all markets slightly",
+                effects: { tech: -6, energy: -8, retail: -5, healthcare: -4 },
+                explanation: "Market uncertainty typically affects all sectors, with some being more sensitive than others."
+            },
+            {
+                text: "Strong earnings reports boost investor confidence!",
+                effects: { tech: 8, energy: 6, retail: 10, healthcare: 7 },
+                explanation: "Good corporate earnings generally lift all sectors, showing healthy economic growth."
+            }
+        ];
+
+        // Daily Goals
+        const dailyGoals = [
+            "Make your first investment!",
+            "Try to make a profit today",
+            "Invest in at least 2 different sectors",
+            "Avoid any losses today",
+            "Diversify across 3+ sectors",
+            "Make your biggest profit yet",
+            "End strong - maximize your portfolio!"
+        ];
+
+        // Initialize the game
+        function initializeStocks() {
+            for (let key in stockDatabase) {
+                currentStocks[key] = {
+                    ...stockDatabase[key],
+                    currentPrice: stockDatabase[key].basePrice,
+                    dailyChange: 0,
+                    dailyChangePercent: 0
+                };
+            }
+        }
+
+        function selectBonusStock(type) {
+            // Clear previous selection
+            document.querySelectorAll('.bonus-stock').forEach(stock => {
+                stock.classList.remove('selected');
+            });
+
+            // Select new stock
+            event.target.closest('.bonus-stock').classList.add('selected');
+
+            const bonusStocks = {
+                safe: 'safecorp',
+                balanced: 'balancetech',
+                risky: 'riskyvest'
+            };
+
+            gameState.selectedBonusStock = bonusStocks[type];
+            document.getElementById('startGameBtn').disabled = false;
+        }
+
+        function startGame() {
+            if (!gameState.selectedBonusStock) return;
+
+            // Give bonus stock (worth about $300-400)
+            const bonusShares = Math.floor(350 / currentStocks[gameState.selectedBonusStock].currentPrice);
+            gameState.portfolio[gameState.selectedBonusStock] = bonusShares;
+
+            // Update starting value to include bonus stock
+            gameState.startingValue = gameState.cash + calculatePortfolioValue();
+            gameState.previousDayValue = gameState.startingValue;
+
+            // Switch to game screen
+            document.getElementById('welcomeScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+
+            updateDisplay();
+        }
+
+        function calculatePortfolioValue() {
+            let total = 0;
+            for (let stockKey in gameState.portfolio) {
+                const shares = gameState.portfolio[stockKey];
+                const price = currentStocks[stockKey].currentPrice;
+                total += shares * price;
+            }
+            return Math.round(total);
+        }
+
+        function updateDisplay() {
+            const portfolioValue = calculatePortfolioValue();
+            const totalValue = gameState.cash + portfolioValue;
+            const dailyChange = totalValue - gameState.previousDayValue;
+
+            // Update portfolio display
+            document.getElementById('cashDisplay').textContent = `$${gameState.cash.toLocaleString()}`;
+            document.getElementById('stocksValue').textContent = `$${portfolioValue.toLocaleString()}`;
+            document.getElementById('totalValue').textContent = `$${totalValue.toLocaleString()}`;
+
+            // Update daily P&L
+            const dailyPLElement = document.getElementById('dailyPL');
+            dailyPLElement.textContent = `${dailyChange >= 0 ? '+' : ''}$${dailyChange.toLocaleString()}`;
+            dailyPLElement.className = `value ${dailyChange >= 0 ? 'text-success' : 'text-danger'}`;
+
+            // Update day
+            document.getElementById('currentDay').textContent = gameState.day;
+            document.getElementById('dailyGoal').textContent = dailyGoals[gameState.day - 1];
+
+            // Update streak display
+            updateStreakDisplay();
+
+            // Update stocks grid
+            updateStocksDisplay();
+
+            // Update risk meter
+            updateRiskMeter();
+
+            // Update badges
+            updateBadgesDisplay();
+        }
+
+        function updateStreakDisplay() {
+            const streakDisplay = document.getElementById('streakDisplay');
+            if (gameState.consecutiveProfitDays > 1) {
+                streakDisplay.textContent = `🔥 ${gameState.consecutiveProfitDays} profitable days in a row!`;
+                streakDisplay.classList.remove('hidden');
+            } else {
+                streakDisplay.classList.add('hidden');
+            }
+        }
+
+        function updateStocksDisplay() {
+            const stocksGrid = document.getElementById('stocksGrid');
+            stocksGrid.innerHTML = '';
+
+            // Display regular stocks (not bonus stocks unless owned)
+            const regularStocks = ['novatech', 'cloudcore', 'greenfuel', 'oilmax', 'shopease', 'trendmart', 'medilife'];
+            const bonusStocks = ['safecorp', 'balancetech', 'riskyvest'];
+
+            // Show regular stocks
+            regularStocks.forEach(stockKey => {
+                stocksGrid.appendChild(createStockCard(stockKey));
+            });
+
+            // Show bonus stocks only if owned
+            bonusStocks.forEach(stockKey => {
+                if (gameState.portfolio[stockKey] && gameState.portfolio[stockKey] > 0) {
+                    stocksGrid.appendChild(createStockCard(stockKey));
+                }
+            });
+        }
+
+        function createStockCard(stockKey) {
+            const stock = currentStocks[stockKey];
+            const owned = gameState.portfolio[stockKey] || 0;
+            const ownedValue = owned * stock.currentPrice;
+
+            const stockCard = document.createElement('div');
+            stockCard.className = `stock-card ${stock.sectorClass}`;
+
+            const changeClass = stock.dailyChange > 0 ? 'positive' : stock.dailyChange < 0 ? 'negative' : 'neutral';
+            const changeSymbol = stock.dailyChange > 0 ? '⬆' : stock.dailyChange < 0 ? '⬇' : '→';
+
+            stockCard.innerHTML = `
+                <div class="stock-header">
+                    <div class="stock-info">
+                        <h4>${stock.name}</h4>
+                        <div class="sector">${stock.sector}</div>
+                    </div>
+                    <div class="stock-price">
+                        <div class="price">$${Math.round(stock.currentPrice)}</div>
+                        <div class="change ${changeClass}">${changeSymbol} ${Math.abs(stock.dailyChangePercent).toFixed(1)}%</div>
+                    </div>
+                </div>
+                <div class="stock-description">${stock.description}</div>
+                <div class="holdings">
+                    Owned: ${owned} shares ${owned > 0 ? `($${Math.round(ownedValue).toLocaleString()})` : ''}
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-buy100" onclick="buyStock('${stockKey}', 100)"
+                            ${gameState.cash < 100 ? 'disabled' : ''}>
+                        Buy $100
+                    </button>
+                    <button class="btn btn-buy500" onclick="buyStock('${stockKey}', 500)"
+                            ${gameState.cash < 500 ? 'disabled' : ''}>
+                        Buy $500
+                    </button>
+                    <button class="btn btn-sell" onclick="sellStock('${stockKey}')"
+                            ${owned === 0 ? 'disabled' : ''}>
+                        Sell All
+                    </button>
+                </div>
+            `;
+
+            return stockCard;
+        }
+
+        function buyStock(stockKey, amount) {
+            if (gameState.cash < amount) return;
+
+            const stock = currentStocks[stockKey];
+            const shares = Math.floor(amount / stock.currentPrice);
+            const cost = shares * stock.currentPrice;
+
+            if (shares > 0) {
+                gameState.cash -= Math.round(cost);
+                gameState.portfolio[stockKey] = (gameState.portfolio[stockKey] || 0) + shares;
+                gameState.totalTrades++;
+
+                updateDisplay();
+                checkBadges();
+                hideHint();
+            }
+        }
+
+        function sellStock(stockKey) {
+            const owned = gameState.portfolio[stockKey] || 0;
+            if (owned === 0) return;
+
+            const stock = currentStocks[stockKey];
+            const proceeds = owned * stock.currentPrice;
+
+            gameState.cash += Math.round(proceeds);
+            gameState.portfolio[stockKey] = 0;
+            gameState.totalTrades++;
+
+            updateDisplay();
+            checkBadges();
+            hideHint();
+        }
+
+        function updateRiskMeter() {
+            const portfolioValue = calculatePortfolioValue();
+            if (portfolioValue === 0) {
+                document.getElementById('riskFill').style.width = '0%';
+                document.getElementById('riskText').textContent = 'No stocks owned';
+                return;
+            }
+
+            // Calculate sector distribution
+            const sectorValues = { tech: 0, energy: 0, retail: 0, healthcare: 0 };
+
+            for (let stockKey in gameState.portfolio) {
+                const shares = gameState.portfolio[stockKey];
+                if (shares > 0) {
+                    const stock = currentStocks[stockKey];
+                    const value = shares * stock.currentPrice;
+
+                    // Map sectors
+                    if (stock.sector === 'Tech') sectorValues.tech += value;
+                    else if (stock.sector === 'Energy') sectorValues.energy += value;
+                    else if (stock.sector === 'Retail') sectorValues.retail += value;
+                    else if (stock.sector === 'Healthcare') sectorValues.healthcare += value;
+                    else if (stock.sector === 'Utilities') sectorValues.energy += value; // SafeCorp
+                }
+            }
+
+            // Calculate risk based on concentration
+            const maxSectorPercent = Math.max(...Object.values(sectorValues)) / portfolioValue;
+            const activeSectors = Object.values(sectorValues).filter(v => v > 0).length;
+
+            let riskLevel, riskPercent, riskText, riskClass;
+
+            if (activeSectors === 1 || maxSectorPercent > 0.8) {
+                riskLevel = 'High';
+                riskPercent = 85;
+                riskText = 'High Risk - Too concentrated in one sector';
+                riskClass = 'risk-high';
+            } else if (activeSectors === 2 || maxSectorPercent > 0.6) {
+                riskLevel = 'Medium';
+                riskPercent = 50;
+                riskText = 'Medium Risk - Could be more diversified';
+                riskClass = 'risk-medium';
+            } else {
+                riskLevel = 'Low';
+                riskPercent = 20;
+                riskText = 'Low Risk - Well diversified portfolio';
+                riskClass = 'risk-low';
+            }
+
+            const riskFill = document.getElementById('riskFill');
+            riskFill.style.width = `${riskPercent}%`;
+            riskFill.className = `risk-fill ${riskClass}`;
+            document.getElementById('riskText').textContent = riskText;
+        }
+
+        function showHint() {
+            const portfolioValue = calculatePortfolioValue();
+            const totalValue = gameState.cash + portfolioValue;
+
+            let hintText = "";
+
+            if (gameState.totalTrades === 0) {
+                hintText = "Start by making your first investment! Try buying $100 worth of a stock that looks interesting.";
+            } else if (portfolioValue === 0) {
+                hintText = "You have no stocks! Consider investing some of your cash to potentially grow your money.";
+            } else {
+                // Check sector concentration
+                const sectorValues = { tech: 0, energy: 0, retail: 0, healthcare: 0 };
+
+                for (let stockKey in gameState.portfolio) {
+                    const shares = gameState.portfolio[stockKey];
+                    if (shares > 0) {
+                        const stock = currentStocks[stockKey];
+                        const value = shares * stock.currentPrice;
+
+                        if (stock.sector === 'Tech') sectorValues.tech += value;
+                        else if (stock.sector === 'Energy') sectorValues.energy += value;
+                        else if (stock.sector === 'Retail') sectorValues.retail += value;
+                        else if (stock.sector === 'Healthcare') sectorValues.healthcare += value;
+                        else if (stock.sector === 'Utilities') sectorValues.energy += value;
+                    }
+                }
+
+                const activeSectors = Object.values(sectorValues).filter(v => v > 0).length;
+                const maxSectorValue = Math.max(...Object.values(sectorValues));
+                const maxSectorPercent = maxSectorValue / portfolioValue;
+
+                if (activeSectors === 1) {
+                    hintText = "You're only invested in one sector! Consider diversifying into other sectors to reduce risk.";
+                } else if (maxSectorPercent > 0.7) {
+                    hintText = "You're heavily concentrated in one sector. Try spreading your investments across more sectors.";
+                } else if (gameState.cash > totalValue * 0.7) {
+                    hintText = "You have a lot of cash sitting idle. Consider investing more to potentially grow your money.";
+                } else if (activeSectors < 3) {
+                    hintText = "Good diversification so far! Consider adding a third sector to further reduce risk.";
+                } else {
+                    hintText = "Nice diversification! Keep monitoring the news and adjust your portfolio accordingly.";
+                }
+            }
+
+            document.getElementById('hintText').textContent = hintText;
+            document.getElementById('hintBox').classList.remove('hidden');
+        }
+
+        function hideHint() {
+            document.getElementById('hintBox').classList.add('hidden');
+        }
+
+        function nextDay() {
+            if (gameState.day >= 7) {
+                endGame();
+                return;
+            }
+
+            // Calculate daily performance
+            const totalValue = gameState.cash + calculatePortfolioValue();
+            const dailyChange = totalValue - gameState.previousDayValue;
+            gameState.dailyProfits.push(dailyChange);
+
+            if (dailyChange > gameState.bestDayProfit) {
+                gameState.bestDayProfit = dailyChange;
+            }
+
+            // Update streak
+            if (dailyChange > 0) {
+                gameState.consecutiveProfitDays++;
+            } else {
+                gameState.consecutiveProfitDays = 0;
+            }
+
+            // Move to next day
+            gameState.day++;
+            gameState.previousDayValue = totalValue;
+
+            // Apply news event
+            if (gameState.day <= 7) {
+                applyNewsEvent();
+            }
+
+            updateDisplay();
+            checkBadges();
+            hideHint();
+
+            // Show educational feedback
+            if (gameState.day > 2) {
+                showEducationalFeedback();
+            }
+        }
+
+        function applyNewsEvent() {
+            const newsEvent = newsEvents[gameState.day - 1];
+            document.getElementById('newsText').textContent = newsEvent.text;
+
+            // Show impact
+            const impactText = `Impact: Tech ${newsEvent.effects.tech > 0 ? '+' : ''}${newsEvent.effects.tech}%, Energy ${newsEvent.effects.energy > 0 ? '+' : ''}${newsEvent.effects.energy}%, Retail ${newsEvent.effects.retail > 0 ? '+' : ''}${newsEvent.effects.retail}%, Healthcare ${newsEvent.effects.healthcare > 0 ? '+' : ''}${newsEvent.effects.healthcare}%`;
+            document.getElementById('newsImpact').textContent = impactText;
+            document.getElementById('newsImpact').classList.remove('hidden');
+
+            // Apply price changes
+            for (let stockKey in currentStocks) {
+                const stock = currentStocks[stockKey];
+                let effect = 0;
+
+                switch (stock.sector) {
+                    case 'Tech': effect = newsEvent.effects.tech; break;
+                    case 'Energy': effect = newsEvent.effects.energy; break;
+                    case 'Retail': effect = newsEvent.effects.retail; break;
+                    case 'Healthcare': effect = newsEvent.effects.healthcare; break;
+                    case 'Utilities': effect = newsEvent.effects.energy * 0.5; break; // SafeCorp
+                }
+
+                // Add some randomness
+                const randomEffect = (Math.random() - 0.5) * 6; // ±3%
+                const totalEffect = effect * stock.newsMultiplier + randomEffect;
+
+                // Apply volatility
+                const volatilityEffect = (Math.random() - 0.5) * stock.volatility * 100;
+                const finalEffect = totalEffect + volatilityEffect;
+
+                // Update price
+                const oldPrice = stock.currentPrice;
+                stock.currentPrice = oldPrice * (1 + finalEffect / 100);
+
+                // Ensure minimum price
+                if (stock.currentPrice < 10) stock.currentPrice = 10;
+
+                // Calculate change
+                stock.dailyChange = stock.currentPrice - oldPrice;
+                stock.dailyChangePercent = (stock.dailyChange / oldPrice) * 100;
+            }
+        }
+
+        function showEducationalFeedback() {
+            const newsEvent = newsEvents[gameState.day - 2]; // Previous day's news
+            document.getElementById('educationText').textContent = newsEvent.explanation;
+            document.getElementById('educationBox').classList.remove('hidden');
+        }
+
+        function checkBadges() {
+            // First Trade
+            if (gameState.totalTrades > 0 && !gameState.badges.has('first-trade')) {
+                gameState.badges.add('first-trade');
+            }
+
+            // Diversifier - invested in 2+ sectors
+            const activeSectors = getActiveSectors();
+            if (activeSectors.length >= 2 && !gameState.badges.has('diversifier')) {
+                gameState.badges.add('diversifier');
+            }
+
+            // Profit Maker - made profit in any round
+            const totalValue = gameState.cash + calculatePortfolioValue();
+            if (totalValue > gameState.previousDayValue && !gameState.badges.has('profit-maker')) {
+                gameState.badges.add('profit-maker');
+            }
+
+            // Smart Investor - currently profitable overall
+            if (totalValue > gameState.startingValue && !gameState.badges.has('smart-investor')) {
+                gameState.badges.add('smart-investor');
+            }
+        }
+
+        function getActiveSectors() {
+            const sectors = new Set();
+            for (let stockKey in gameState.portfolio) {
+                if (gameState.portfolio[stockKey] > 0) {
+                    sectors.add(currentStocks[stockKey].sector);
+                }
+            }
+            return Array.from(sectors);
+        }
+
+        function updateBadgesDisplay() {
+            const badgesDisplay = document.getElementById('badgesDisplay');
+
+            if (gameState.badges.size === 0) {
+                badgesDisplay.innerHTML = '<div style="color: #666; font-style: italic; font-size: 0.9em;">No badges yet - start trading!</div>';
+                return;
+            }
+
+            const badgeNames = {
+                'first-trade': '🏆 First Trade',
+                'diversifier': '🌟 Diversifier',
+                'profit-maker': '💰 Profit Maker',
+                'smart-investor': '🎯 Smart Investor'
+            };
+
+            badgesDisplay.innerHTML = '';
+            gameState.badges.forEach(badge => {
+                const badgeElement = document.createElement('div');
+                badgeElement.className = 'badge';
+                badgeElement.textContent = badgeNames[badge];
+                badgesDisplay.appendChild(badgeElement);
+            });
+        }
+
+        function endGame() {
+            const finalValue = gameState.cash + calculatePortfolioValue();
+            const totalProfit = finalValue - gameState.startingValue;
+            const profitPercent = ((totalProfit / gameState.startingValue) * 100).toFixed(1);
+
+            // Generate final stats
+            document.getElementById('finalStats').innerHTML = `
+                <div class="final-stat">
+                    <div class="label">Starting Value</div>
+                    <div class="value">$${gameState.startingValue.toLocaleString()}</div>
+                </div>
+                <div class="final-stat">
+                    <div class="label">Final Value</div>
+                    <div class="value">$${finalValue.toLocaleString()}</div>
+                </div>
+                <div class="final-stat">
+                    <div class="label">Total Profit/Loss</div>
+                    <div class="value ${totalProfit >= 0 ? 'profit' : 'loss'}">${totalProfit >= 0 ? '+' : ''}$${totalProfit.toLocaleString()}</div>
+                </div>
+                <div class="final-stat">
+                    <div class="label">Return %</div>
+                    <div class="value ${totalProfit >= 0 ? 'profit' : 'loss'}">${profitPercent}%</div>
+                </div>
+                <div class="final-stat">
+                    <div class="label">Best Day</div>
+                    <div class="value">+$${gameState.bestDayProfit.toLocaleString()}</div>
+                </div>
+                <div class="final-stat">
+                    <div class="label">Profit Streak</div>
+                    <div class="value">${Math.max(...getCumulativeStreaks())} days</div>
+                </div>
+            `;
+
+            // Generate explanation
+            const activeSectors = getActiveSectors();
+            let explanation = "";
+
+            if (totalProfit > 0) {
+                if (activeSectors.length >= 3) {
+                    explanation = "🎉 Excellent work! You made money because you diversified your investments across multiple sectors. This helped protect you from sector-specific risks while capturing gains from different areas of the market.";
+                } else if (activeSectors.length === 2) {
+                    explanation = "👍 Good job! You made money and showed good diversification by investing in multiple sectors. Consider spreading across even more sectors next time for additional risk protection.";
+                } else {
+                    explanation = "💰 You made money, but you were concentrated in one sector. You got lucky this time! Try diversifying across multiple sectors to reduce risk in future games.";
+                }
+            } else {
+                if (activeSectors.length <= 1) {
+                    explanation = "📚 You lost money because you concentrated too much in one area. Diversification across multiple sectors helps protect against sector-specific downturns. Try spreading your investments next time!";
+                } else {
+                    explanation = "📈 Markets can be unpredictable! Even with good diversification, short-term losses can happen. Your strategy was sound - keep learning and try again!";
+                }
+            }
+
+            document.getElementById('finalExplanation').innerHTML = `<p>${explanation}</p>`;
+
+            // Show final badges
+            const finalBadges = document.getElementById('finalBadges');
+            if (gameState.badges.size === 0) {
+                finalBadges.innerHTML = '<div style="text-align: center; color: #666; font-style: italic;">No badges earned this time - try again!</div>';
+            } else {
+                const badgeNames = {
+                    'first-trade': '🏆 First Trade',
+                    'diversifier': '🌟 Diversifier',
+                    'profit-maker': '💰 Profit Maker',
+                    'smart-investor': '🎯 Smart Investor'
+                };
+
+                finalBadges.innerHTML = '';
+                gameState.badges.forEach(badge => {
+                    const badgeElement = document.createElement('div');
+                    badgeElement.className = 'badge-final';
+                    badgeElement.textContent = badgeNames[badge];
+                    finalBadges.appendChild(badgeElement);
+                });
+            }
+
+            // Show modal
+            document.getElementById('endGameModal').classList.add('active');
+        }
+
+        function getCumulativeStreaks() {
+            const streaks = [0];
+            let currentStreak = 0;
+
+            gameState.dailyProfits.forEach(profit => {
+                if (profit > 0) {
+                    currentStreak++;
+                } else {
+                    streaks.push(currentStreak);
+                    currentStreak = 0;
+                }
+            });
+            streaks.push(currentStreak);
+
+            return streaks;
+        }
+
+        function restartGame() {
+            // Reset game state
+            gameState = {
+                cash: 3000,
+                day: 1,
+                portfolio: {},
+                badges: new Set(),
+                selectedBonusStock: null,
+                startingValue: 3000,
+                dailyProfits: [],
+                consecutiveProfitDays: 0,
+                bestDayProfit: 0,
+                previousDayValue: 3000,
+                goalsMet: 0,
+                totalTrades: 0
+            };
+
+            // Reset stocks
+            initializeStocks();
+
+            // Hide modal and go back to welcome screen
+            document.getElementById('endGameModal').classList.remove('active');
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById('welcomeScreen').classList.add('active');
+
+            // Reset welcome screen
+            document.querySelectorAll('.bonus-stock').forEach(stock => {
+                stock.classList.remove('selected');
+            });
+            document.getElementById('startGameBtn').disabled = true;
+
+            // Hide feedback boxes
+            document.getElementById('educationBox').classList.add('hidden');
+            document.getElementById('hintBox').classList.add('hidden');
+            document.getElementById('newsImpact').classList.add('hidden');
+        }
+
+        // Initialize the game when page loads
+        initializeStocks();
+    </script>
+</body>
+</html>
